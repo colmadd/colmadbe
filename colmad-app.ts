@@ -89,15 +89,21 @@ if (process.env.VERCEL || process.env.TRUST_PROXY) {
   app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1)
 }
 
-// Separate admin app (admin/ on :5174 or a hosted URL) needs CORS for /api.
-const adminOrigins = (process.env.ADMIN_ORIGIN ?? "http://localhost:5174")
+// Website (:5173) + admin (:5174) / hosted frontends call this API cross-origin.
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  process.env.ADMIN_ORIGIN ||
+  "http://localhost:5173,http://localhost:5174"
+)
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
 app.use((req, res, next) => {
   const origin = req.header("origin")
-  if (origin && adminOrigins.includes(origin)) {
+  const localDev = Boolean(origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin))
+  if (origin && (allowedOrigins.includes(origin) || localDev)) {
     res.setHeader("Access-Control-Allow-Origin", origin)
+    res.setHeader("Vary", "Origin")
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-password")
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
   }
