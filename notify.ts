@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer"
-import type { Lead } from "./store"
+import type { Lead } from "./store.js"
 
 export function leadSummary(lead: Lead): string {
   const c = lead.customer

@@ -2,8 +2,8 @@ import fs from "node:fs"
 import path from "node:path"
 
 import type { Lead } from "./models"
-import { PUBLIC_DIR, WEB_DIST_DIR } from "./paths"
-import { createPdfDocument } from "./pdf"
+import { PUBLIC_DIR, WEB_DIST_DIR } from "./paths.js"
+import { createPdfDocument } from "./pdf.js"
 
 function money(amount: number, currency: string) {
   try {

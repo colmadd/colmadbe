@@ -5,9 +5,9 @@ import type { Express } from "express"
 import mongoose, { Schema, type Model } from "mongoose"
 
 import type { Lead } from "./models"
-import { LeadModel } from "./models"
-import { UPLOADS_DIR } from "./paths"
-import { createPdfDocument } from "./pdf"
+import { LeadModel } from "./models.js"
+import { UPLOADS_DIR } from "./paths.js"
+import { createPdfDocument } from "./pdf.js"
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */

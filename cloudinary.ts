@@ -3,7 +3,7 @@ import path from "node:path"
 import { v2 as cloudinary } from "cloudinary"
 import type { Express } from "express"
 
-import { UPLOADS_DIR } from "./paths"
+import { UPLOADS_DIR } from "./paths.js"
 
 let ready = false
 

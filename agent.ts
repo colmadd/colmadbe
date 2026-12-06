@@ -1,4 +1,4 @@
-import { effectiveProgress, findLeadByPhone, type ChatMessage, type Lead, type WorkshopStage } from "./store"
+import { effectiveProgress, findLeadByPhone, type ChatMessage, type Lead, type WorkshopStage } from "./store.js"
 
 /* ------------------------------------------------------------------ */
 /* Lead fields                                                          */

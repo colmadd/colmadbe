@@ -2,10 +2,10 @@
  * Seed MongoDB with sample jobs + website CMS copy.
  * Usage: npm run seed
  */
-import { connectDb } from "./db"
-import { LeadModel, SiteModel } from "./models"
-import { DEFAULT_SITE } from "./site-defaults"
-import { ensureLocalGallerySeeded, listGallery } from "./store"
+import { connectDb } from "./db.js"
+import { LeadModel, SiteModel } from "./models.js"
+import { DEFAULT_SITE } from "./site-defaults.js"
+import { ensureLocalGallerySeeded, listGallery } from "./store.js"
 
 const now = Date.now()
 const iso = (minsAgo: number) => new Date(now - minsAgo * 60_000).toISOString()

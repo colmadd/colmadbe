@@ -16,7 +16,7 @@ shell.get("/__ping", (_req, res) => {
 async function loadApp() {
   if (real) return real
   if (!loading) {
-    loading = import("./colmad-app")
+    loading = import("./colmad-app.js")
       .then((mod) => {
         real = mod.default
         return real

@@ -5,16 +5,16 @@ import path from "node:path"
 import express, { type NextFunction, type Request, type Response } from "express"
 import multer from "multer"
 
-import { activeProvider, runAgent } from "./agent"
+import { activeProvider, runAgent } from "./agent.js"
 import {
   cloudinaryReady,
   destroyCloudinaryImage,
   uploadGalleryImage,
   uploadJobImage,
   uploadSiteImage,
-} from "./cloudinary"
-import { connectDb, dbErrorMessage } from "./db"
-import { notifyTeam } from "./notify"
+} from "./cloudinary.js"
+import { connectDb, dbErrorMessage } from "./db.js"
+import { notifyTeam } from "./notify.js"
 import {
   approveExpense,
   archiveExpense,
@@ -42,9 +42,9 @@ import {
   vehicleExpenseMonitor,
   type ExpenseStatus,
   type PaymentMethod,
-} from "./finance"
-import { renderInvoicePdf } from "./invoice"
-import { isLocalGalleryId } from "./local-gallery"
+} from "./finance.js"
+import { renderInvoicePdf } from "./invoice.js"
+import { isLocalGalleryId } from "./local-gallery.js"
 import {
   addGalleryImage,
   addJobPhoto,
@@ -68,8 +68,8 @@ import {
   type ChatMessage,
   type LeadStatus,
   type WorkshopStage,
-} from "./store"
-import { PUBLIC_DIR, UPLOADS_DIR, WEB_DIST_DIR, ensureUploadsDir } from "./paths"
+} from "./store.js"
+import { PUBLIC_DIR, UPLOADS_DIR, WEB_DIST_DIR, ensureUploadsDir } from "./paths.js"
 
 dns.setDefaultResultOrder("ipv4first")
 

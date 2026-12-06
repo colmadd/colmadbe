@@ -1,4 +1,4 @@
-import { connectDb } from "./db"
+import { connectDb } from "./db.js"
 import {
   GalleryModel,
   LeadModel,
@@ -10,8 +10,8 @@ import {
   type LeadStatus,
   type RepairItem,
   type WorkshopStage,
-} from "./models"
-import { mergeSite, type SiteContent } from "./site-defaults"
+} from "./models.js"
+import { mergeSite, type SiteContent } from "./site-defaults.js"
 
 export type { ChatMessage, GalleryImage, JobPhoto, Lead, LeadStatus, RepairItem, WorkshopStage, SiteContent }
 
