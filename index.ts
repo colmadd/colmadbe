@@ -1023,7 +1023,7 @@ if (serveWeb && fs.existsSync(WEB_DIST_DIR)) {
   })
 }
 
-async function boot() {
+async function initDb() {
   try {
     await connectDb()
     await ensureDefaultCategories()
@@ -1033,16 +1033,30 @@ async function boot() {
     console.error("MongoDB connection failed —", dbErrorMessage(err))
     console.error(err)
   }
-  app.listen(PORT, () => {
-    const ai = activeProvider()
-    const viaOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim()) || /openrouter\.ai/i.test(process.env.OPENAI_BASE_URL ?? "")
-    console.log(`API ready → http://localhost:${PORT}`)
-    if (serveWeb) console.log("SERVE_WEB=1 → also serving website dist on this port")
-    if (ai === "none") console.warn("AI: no API key — using scripted intake")
-    else console.log(`AI: ${ai}${viaOpenRouter ? " via OpenRouter" : ""}`)
-    if (!cloudinaryReady()) console.warn("Cloudinary: not configured")
-    if (!process.env.ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD missing — admin API disabled")
+}
+
+function logReady(prefix: string) {
+  const ai = activeProvider()
+  const viaOpenRouter =
+    Boolean(process.env.OPENROUTER_API_KEY?.trim()) ||
+    /openrouter\.ai/i.test(process.env.OPENAI_BASE_URL ?? "")
+  console.log(prefix)
+  if (serveWeb) console.log("SERVE_WEB=1 → also serving website dist on this port")
+  if (ai === "none") console.warn("AI: no API key — using scripted intake")
+  else console.log(`AI: ${ai}${viaOpenRouter ? " via OpenRouter" : ""}`)
+  if (!cloudinaryReady()) console.warn("Cloudinary: not configured")
+  if (!process.env.ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD missing — admin API disabled")
+}
+
+/** Vercel Fluid / serverless — do not call listen(); export the app instead. */
+const onVercel = Boolean(process.env.VERCEL)
+
+if (onVercel) {
+  void initDb().then(() => logReady("API ready → Vercel"))
+} else {
+  void initDb().then(() => {
+    app.listen(PORT, () => logReady(`API ready → http://localhost:${PORT}`))
   })
 }
 
-void boot()
+export default app
