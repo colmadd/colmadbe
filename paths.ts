@@ -1,9 +1,10 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 /** Absolute path to this Express package (`server/`) */
-export const SERVER_ROOT = path.resolve(import.meta.dirname)
+export const SERVER_ROOT = path.dirname(fileURLToPath(import.meta.url))
 
 /** Monorepo root (website + admin live next to this package) */
 export const REPO_ROOT = path.resolve(SERVER_ROOT, "..")

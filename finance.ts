@@ -3,11 +3,11 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Express } from "express"
 import mongoose, { Schema, type Model } from "mongoose"
-import PDFDocument from "pdfkit"
 
 import type { Lead } from "./models"
 import { LeadModel } from "./models"
 import { UPLOADS_DIR } from "./paths"
+import { createPdfDocument } from "./pdf"
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -984,10 +984,10 @@ export function expensesToCsv(rows: Expense[]) {
   return lines.join("\n")
 }
 
-export function renderExpensesPdf(rows: Expense[], title = "Expense Report"): Promise<Buffer> {
+export async function renderExpensesPdf(rows: Expense[], title = "Expense Report"): Promise<Buffer> {
+  const doc = await createPdfDocument({ size: "A4", margin: 40 })
   return new Promise((resolve, reject) => {
     try {
-      const doc = new PDFDocument({ size: "A4", margin: 40 })
       const chunks: Buffer[] = []
       doc.on("data", (c: Buffer) => chunks.push(c))
       doc.on("end", () => resolve(Buffer.concat(chunks)))

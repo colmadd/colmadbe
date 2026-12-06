@@ -1,9 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
-import PDFDocument from "pdfkit"
 
 import type { Lead } from "./models"
 import { PUBLIC_DIR, WEB_DIST_DIR } from "./paths"
+import { createPdfDocument } from "./pdf"
 
 function money(amount: number, currency: string) {
   try {
@@ -51,7 +51,8 @@ function findLogoPath(): string | null {
 }
 
 /** Generate a downloadable PDF invoice buffer */
-export function renderInvoicePdf(lead: Lead): Promise<Buffer> {
+export async function renderInvoicePdf(lead: Lead): Promise<Buffer> {
+  const doc = await createPdfDocument({ size: "A4", margin: 48 })
   return new Promise((resolve, reject) => {
     try {
       const vehicle =
@@ -71,7 +72,6 @@ export function renderInvoicePdf(lead: Lead): Promise<Buffer> {
       const pendingRepairs = repairs.filter((r) => !r.done && r.text.trim())
       const logoPath = findLogoPath()
 
-      const doc = new PDFDocument({ size: "A4", margin: 48 })
       const chunks: Buffer[] = []
       doc.on("data", (chunk: Buffer) => chunks.push(chunk))
       doc.on("end", () => resolve(Buffer.concat(chunks)))

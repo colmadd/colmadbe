@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "description": "Colmad Auto Express API — MongoDB, Cloudinary, finance, admin",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env index.ts",
     "start": "tsx --env-file-if-exists=.env index.ts",

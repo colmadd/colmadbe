@@ -1054,15 +1054,15 @@ function logReady(prefix: string) {
   if (!process.env.ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD missing — admin API disabled")
 }
 
-/** Vercel Fluid / serverless — do not call listen(); export the app instead. */
-const onVercel = Boolean(process.env.VERCEL)
+/** Never call listen() on Vercel / Lambda — export the app for the platform instead. */
+const serverless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
 
-if (onVercel) {
-  void initDb().then(() => logReady("API ready → Vercel"))
-} else {
-  void initDb().then(() => {
-    app.listen(PORT, () => logReady(`API ready → http://localhost:${PORT}`))
-  })
-}
+void initDb().then(() => {
+  if (serverless) {
+    logReady("API ready → serverless")
+    return
+  }
+  app.listen(PORT, () => logReady(`API ready → http://localhost:${PORT}`))
+})
 
 export default app
