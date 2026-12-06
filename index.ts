@@ -71,7 +71,7 @@ import {
   type LeadStatus,
   type WorkshopStage,
 } from "./store"
-import { PUBLIC_DIR, UPLOADS_DIR, WEB_DIST_DIR } from "./paths"
+import { PUBLIC_DIR, UPLOADS_DIR, WEB_DIST_DIR, ensureUploadsDir } from "./paths"
 
 const app = express()
 const PORT = Number(process.env.PORT ?? 3001)
@@ -85,7 +85,9 @@ const upload = multer({
 })
 
 app.disable("x-powered-by")
-if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1)
+if (process.env.VERCEL || process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1)
+}
 
 // Separate admin app (admin/ on :5174 or a hosted URL) needs CORS for /api.
 const adminOrigins = (process.env.ADMIN_ORIGIN ?? "http://localhost:5174")
@@ -112,8 +114,12 @@ app.use(express.json({ limit: "50kb" }))
 if (fs.existsSync(PUBLIC_DIR)) {
   app.use(express.static(PUBLIC_DIR))
 }
-fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+ensureUploadsDir()
 app.use("/uploads", express.static(UPLOADS_DIR))
+
+app.get("/", (_req, res) => {
+  res.json({ ok: true, service: "colmadauto-api" })
+})
 
 /* ---------------- tiny in-memory rate limiter ---------------- */
 function rateLimit(max: number, windowMs: number) {
