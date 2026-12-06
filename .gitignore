@@ -4,3 +4,6 @@ uploads/
 data/
 *.log
 .DS_Store
+
+body.txt
+body2.txt
