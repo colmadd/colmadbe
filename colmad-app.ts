@@ -93,22 +93,31 @@ if (process.env.VERCEL || process.env.TRUST_PROXY) {
 const allowedOrigins = (
   process.env.CORS_ORIGINS ||
   process.env.ADMIN_ORIGIN ||
-  "http://localhost:5173,http://localhost:5174"
+  "http://localhost:5173,http://localhost:5174,https://admin-colmad-xi.vercel.app"
 )
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
+
+function originAllowed(origin: string | undefined): origin is string {
+  if (!origin) return false
+  if (allowedOrigins.includes(origin)) return true
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true
+  // Admin Vercel production + preview URLs (admin-colmad.vercel.app / admin-colmad-*.vercel.app)
+  if (/^https:\/\/admin-colmad([a-z0-9-]*?)\.vercel\.app$/i.test(origin)) return true
+  return false
+}
+
 app.use((req, res, next) => {
   const origin = req.header("origin")
-  const localDev = Boolean(origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin))
-  if (origin && (allowedOrigins.includes(origin) || localDev)) {
+  if (originAllowed(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin)
     res.setHeader("Vary", "Origin")
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-password")
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-password, x-admin-passcode")
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
   }
   if (req.method === "OPTIONS") {
-    res.status(204).end()
+    res.status(originAllowed(origin) ? 204 : 403).end()
     return
   }
   next()
@@ -343,19 +352,31 @@ function sha(value: string) {
 const adminLimiter = rateLimit(40, 60_000)
 
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
-  const expected = process.env.ADMIN_PASSWORD
-  if (!expected) {
+  const expectedPassword = process.env.ADMIN_PASSWORD
+  const expectedPasscode = process.env.ADMIN_PASSCODE
+  if (!expectedPassword) {
     res.status(503).json({ error: "Dashboard disabled: set ADMIN_PASSWORD in .env" })
     return
   }
-  const given = String(req.header("x-admin-password") ?? "")
+  if (!expectedPasscode) {
+    res.status(503).json({ error: "Dashboard disabled: set ADMIN_PASSCODE in .env" })
+    return
+  }
+  const givenPassword = String(req.header("x-admin-password") ?? "")
+  const givenPasscode = String(req.header("x-admin-passcode") ?? "")
   try {
-    if (!crypto.timingSafeEqual(sha(given), sha(expected))) {
+    const passcodeOk = crypto.timingSafeEqual(sha(givenPasscode), sha(expectedPasscode))
+    if (!passcodeOk) {
+      res.status(401).json({ error: "Wrong passcode" })
+      return
+    }
+    const passwordOk = crypto.timingSafeEqual(sha(givenPassword), sha(expectedPassword))
+    if (!passwordOk) {
       res.status(401).json({ error: "Wrong password" })
       return
     }
   } catch {
-    res.status(401).json({ error: "Wrong password" })
+    res.status(401).json({ error: "Wrong passcode or password" })
     return
   }
   next()
