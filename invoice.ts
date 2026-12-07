@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-import type { Lead } from "./models"
+import type { Lead } from "./models.js"
 import { PUBLIC_DIR, WEB_DIST_DIR } from "./paths.js"
 import { createPdfDocument } from "./pdf.js"
 

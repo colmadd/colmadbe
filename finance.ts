@@ -4,7 +4,7 @@ import path from "node:path"
 import type { Express } from "express"
 import mongoose, { Schema, type Model } from "mongoose"
 
-import type { Lead } from "./models"
+import type { Lead } from "./models.js"
 import { LeadModel } from "./models.js"
 import { UPLOADS_DIR } from "./paths.js"
 import { createPdfDocument } from "./pdf.js"

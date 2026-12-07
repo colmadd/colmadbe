@@ -426,7 +426,7 @@ export async function removeJobPhoto(id: string, publicId: string): Promise<Lead
 
 export async function ensureLocalGallerySeeded(): Promise<number> {
   await connectDb()
-  const { buildLocalGallerySeeds } = await import("./local-gallery")
+  const { buildLocalGallerySeeds } = await import("./local-gallery.js")
   const seeds = buildLocalGallerySeeds()
   let inserted = 0
   for (const item of seeds) {
