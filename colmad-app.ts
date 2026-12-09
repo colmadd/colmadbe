@@ -89,22 +89,32 @@ if (process.env.VERCEL || process.env.TRUST_PROXY) {
   app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1)
 }
 
-// Website (:5173) + admin (:5174) / hosted frontends call this API cross-origin.
+// Website + admin (local / custom domain / Vercel) call this API cross-origin.
 const allowedOrigins = (
   process.env.CORS_ORIGINS ||
   process.env.ADMIN_ORIGIN ||
-  "http://localhost:5173,http://localhost:5174,https://admin-colmad-xi.vercel.app"
+  [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "https://www.colmadauto.co.za",
+    "https://colmadauto.co.za",
+    "https://adminsite.colmadauto.co.za",
+    "https://admin-colmad-xi.vercel.app",
+  ].join(",")
 )
   .split(",")
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ""))
   .filter(Boolean)
 
 function originAllowed(origin: string | undefined): origin is string {
   if (!origin) return false
-  if (allowedOrigins.includes(origin)) return true
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true
+  const normalized = origin.replace(/\/+$/, "")
+  if (allowedOrigins.includes(normalized)) return true
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) return true
+  // Production custom domains (apex, www, adminsite, future subdomains)
+  if (/^https:\/\/([a-z0-9-]+\.)?colmadauto\.co\.za$/i.test(normalized)) return true
   // Admin Vercel production + preview URLs (admin-colmad.vercel.app / admin-colmad-*.vercel.app)
-  if (/^https:\/\/admin-colmad([a-z0-9-]*?)\.vercel\.app$/i.test(origin)) return true
+  if (/^https:\/\/admin-colmad([a-z0-9-]*?)\.vercel\.app$/i.test(normalized)) return true
   return false
 }
 
